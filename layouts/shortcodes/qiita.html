@@ -4,7 +4,7 @@
 <div class="qiita-embed-missing">Qiita埋め込み: URLを指定してください。</div>
 {{ else }}
   {{ $id := replaceRE "^.*/items/([0-9a-zA-Z]+).*$" "$1" $url }}
-  {{ $data := index .Site.Data.qiita $id }}
+  {{ $data := index hugo.Data.qiita $id }}
   {{ if $data }}
     {{ $title := $data.title }}
     {{ $user := $data.user }}
