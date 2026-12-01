@@ -33,6 +33,25 @@ archive = "archives"
 [pagination]
 disableAliases = true
 
+# 記事を並べ直しただけの一覧ページ（タグ・カテゴリ・アーカイブ、/post/）は
+# 中身が薄いため noindex にし、サイトマップからも外す。トップページと記事は対象外。
+[[cascade]]
+  [cascade.params]
+    noindex = true
+  [cascade.sitemap]
+    disable = true
+  [cascade.target]
+    kind = '{taxonomy,term}'
+
+[[cascade]]
+  [cascade.params]
+    noindex = true
+  [cascade.sitemap]
+    disable = true
+  [cascade.target]
+    kind = 'section'
+    path = '/post'
+
 [markup]
   [markup.goldmark]
     [markup.goldmark.renderer]
