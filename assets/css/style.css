@@ -284,16 +284,15 @@
 
 /* GitHub Alerts のスタイル */
 .alert-blockquote {
-  border-left-width: 4px !important;
-  padding-left: 1rem !important;
-  padding-top: 0.75rem !important;
-  padding-bottom: 1rem !important;
+  /* 左側の線は表示せず、背景色だけで区別する */
+  border: 0 !important;
+  /* 表示幅によって本文が枠の右端ギリギリにならないよう、左右とも余白を確保する */
+  padding: 0.875rem 1.25rem 1rem !important;
   margin-top: 1.5rem !important;
   margin-bottom: 1.5rem !important;
   border-radius: 0.75rem !important;
   font-style: normal !important;
   background-color: var(--alert-bg) !important;
-  border-left-color: var(--alert-border) !important;
   color: var(--alert-text) !important;
 }
 
@@ -309,6 +308,14 @@
   font-weight: 700 !important;
   margin-bottom: 0.5rem !important;
   color: var(--alert-title) !important;
+}
+
+/* Material Symbols のアイコンを見出しの文字と揃える */
+.alert-title .alert-icon {
+  flex-shrink: 0;
+  padding-bottom: 0 !important;
+  font-size: 1.25em;
+  line-height: 1;
 }
 
 /* Note */
