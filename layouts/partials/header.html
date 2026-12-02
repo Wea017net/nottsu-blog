@@ -2,18 +2,19 @@
   <div class="container max-w-7xl mr-auto ml-auto">
     <nav class="flex items-center justify-between flex-wrap px-6 py-4">
       <div class="flex items-center flex-no-shrink text-white mr-6">
-        <a href="{{ .Site.Home.RelPermalink }}"
-          >{{ if .Site.Params.logo }}
+        <a
+          href="{{ .Site.Home.RelPermalink }}"
+          class="flex items-center gap-2 text-white hover:text-white visited:text-white"
+          >{{ with .Site.Params.logo }}
             <img
-              src="{{ .Site.Params.logo }}"
-              alt="{{ .Site.Title }}"
-              class="h-8 w-auto"
+              src="{{ . }}"
+              alt=""
+              class="h-8 w-8 shrink-0"
             />
-          {{ else }}
-            <span class="font-semibold text-xl tracking-tight"
-              >{{ .Site.Title }}</span
-            >
-          {{ end }}</a
+          {{ end }}
+          <span class="font-semibold text-xl tracking-tight whitespace-nowrap"
+            >{{ .Site.Title }}</span
+          ></a
         >
       </div>
       <div class="flex md:hidden">
