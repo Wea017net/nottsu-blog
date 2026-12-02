@@ -1,9 +1,11 @@
+{{/* 記事ページの sticky 位置は、スクロール前の上端（ヘッダー 64px + コンテンツ mt-4 + ウィジェット mt-4 = 96px）に
+     合わせる。ずれていると固定された瞬間にウィジェットが動いて見える。 */}}
 <div
   class="{{ if .Site.Params.widgets.mobile }}
     col-span-3 lg:col-span-1 mt-4
   {{ else }}
     hidden lg:block lg:col-span-1 mt-4
-  {{ end }} {{ if .IsPage }} lg:sticky lg:top-[90px] self-start {{ end }}"
+  {{ end }} {{ if .IsPage }} lg:sticky lg:top-24 self-start {{ end }}"
 >
   {{ $root := . }}
   {{ $widgets := (default .Site.Params.widgets.widgets .Params.widgets) }}
