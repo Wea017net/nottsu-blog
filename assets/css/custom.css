@@ -53,6 +53,19 @@ body.dark-mode {
     max-height: 95%;
     box-shadow: 0 10px 30px rgba(0,0,0,0.6);
     border-radius: 6px;
+    transform-origin: center center;
+    transition: transform 0.08s ease-out;
+    user-select: none;
+    -webkit-user-select: none;
+}
+/* 拡大中はドラッグで移動できることを示す */
+.lightbox-overlay.is-zoomed img { cursor: grab; }
+.lightbox-overlay.is-dragging img {
+    cursor: grabbing;
+    transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .lightbox-overlay img { transition: none; }
 }
 .lightbox-trigger { cursor: zoom-in; }
 .lightbox-overlay .close-hint {
@@ -70,23 +83,25 @@ body.dark-mode {
 /* Close button */
 .lightbox-overlay .close-btn {
     position: absolute;
-    right: 0.5rem;
-    top: 0.5rem;
-    width: 2.25rem;
-    height: 2.25rem;
+    z-index: 1;
+    right: 0.75rem;
+    top: 0.75rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border-radius: 9999px;
     border: 0;
-    background: rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.12);
     color: #fff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.2rem;
+    font-size: 1.5rem;
     cursor: pointer;
     backdrop-filter: blur(4px);
 }
+.lightbox-overlay .close-btn .lightbox-close-icon { padding-bottom: 0; }
 .lightbox-overlay .close-btn:hover {
-    background: rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.22);
 }
 
 /* Figure / image styling for prose images: subtle shadow and left-aligned caption */
