@@ -237,6 +237,14 @@
   right: 1.5rem;
 }
 
+/* ページ最上部ではトップへ戻るボタンを隠す */
+#scroll-to-top.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(0.5rem);
+}
+
 @media (min-width: 1024px) {
   #toc-toggle {
     display: none !important;
