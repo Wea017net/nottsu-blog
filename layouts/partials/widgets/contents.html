@@ -1,22 +1,146 @@
 {{ if .IsPage }}
-<div class="hidden lg:block bg-white rounded-xl shadow-sm mb-4 overflow-hidden dark:bg-warmgray-900">
-  <div class="px-5 py-4 border-b border-gray-100 dark:border-warmgray-700">
+<div class="toc-panel hidden lg:block bg-white rounded-xl shadow-sm mb-4 overflow-hidden dark:bg-warmgray-900" data-toc-panel>
+  <div class="toc-panel-header flex items-center justify-between gap-2 px-5 py-4 border-b border-gray-100 dark:border-warmgray-700">
     <p class="text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400">
       Contents
     </p>
+    <button
+      type="button"
+      class="toc-collapse-btn"
+      aria-expanded="true"
+      aria-controls="toc-panel-body"
+      aria-label="目次を折りたたむ"
+      title="目次を折りたたむ"
+      hidden
+    >
+      {{ partial "icon.html" (dict "name" "expand_less" "class" "toc-collapse-icon text-xl") }}
+    </button>
   </div>
-  <div class="p-5 toc-widget">
-    {{ if .TableOfContents }}
-      <div class="text-sm prose dark:prose-invert">
-        {{ .TableOfContents }}
+  <div id="toc-panel-body" class="toc-panel-body">
+    <div class="toc-panel-inner">
+      <div class="p-5 toc-widget">
+        {{ if .TableOfContents }}
+          <div class="text-sm prose dark:prose-invert">
+            {{ .TableOfContents }}
+          </div>
+        {{ else }}
+          <p class="text-sm text-gray-400 text-center">No headings found</p>
+        {{ end }}
       </div>
-    {{ else }}
-      <p class="text-sm text-gray-400 text-center">No headings found</p>
-    {{ end }}
+    </div>
   </div>
 </div>
 
+<script>
+  // 目次が長くてサイドバー（固定表示）が画面に収まらず ABOUT ME まで見えない場合だけ、
+  // CONTENTS ウィジェットを折りたたむボタンを表示する。
+  (() => {
+    const panel = document.querySelector('[data-toc-panel]');
+    if (!panel) return;
+    const button = panel.querySelector('.toc-collapse-btn');
+    const body = panel.querySelector('.toc-panel-body');
+    const column = panel.parentElement;
+    if (!button || !body || !column) return;
+
+    const isCollapsed = () => panel.classList.contains('is-collapsed');
+
+    const setCollapsed = (collapsed) => {
+      panel.classList.toggle('is-collapsed', collapsed);
+      // 折りたたみ中の目次リンクに Tab キーでフォーカスが移らないようにする
+      body.inert = collapsed;
+      const label = collapsed ? '目次を展開する' : '目次を折りたたむ';
+      button.setAttribute('aria-expanded', String(!collapsed));
+      button.setAttribute('aria-label', label);
+      button.setAttribute('title', label);
+    };
+
+    const updateButtonVisibility = () => {
+      // 折りたたみ中は、展開できるように常にボタンを表示する
+      if (isCollapsed()) {
+        button.hidden = false;
+        return;
+      }
+      // 展開アニメーション中でも判定がぶれないよう、目次を全て展開したときの高さで計算する
+      const inner = body.firstElementChild;
+      const expandedHeight = column.offsetHeight - body.offsetHeight + (inner ? inner.scrollHeight : 0);
+      const stickyTop = parseFloat(getComputedStyle(column).top) || 0;
+      const available = window.innerHeight - stickyTop;
+      button.hidden = expandedHeight <= available;
+    };
+
+    button.addEventListener('click', () => {
+      setCollapsed(!isCollapsed());
+      updateButtonVisibility();
+    });
+
+    window.addEventListener('resize', updateButtonVisibility);
+    window.addEventListener('load', updateButtonVisibility);
+    updateButtonVisibility();
+  })();
+</script>
+
 <style>
+.toc-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.25rem -0.5rem -0.25rem 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #6b7280;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.toc-collapse-btn[hidden] {
+  display: none;
+}
+.toc-collapse-btn:hover {
+  background-color: #f3f4f6;
+  color: #111827;
+}
+.dark .toc-collapse-btn {
+  color: #9ca3af;
+}
+.dark .toc-collapse-btn:hover {
+  background-color: var(--color-warmgray-700);
+  color: #ffffff;
+}
+.toc-collapse-icon {
+  padding-bottom: 0;
+  transition: transform 0.3s ease;
+}
+.toc-panel.is-collapsed .toc-collapse-icon {
+  transform: rotate(180deg);
+}
+.toc-panel-header {
+  transition: border-color 0.3s;
+}
+.toc-panel.is-collapsed .toc-panel-header {
+  border-bottom-color: transparent;
+}
+.toc-panel-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.3s ease;
+}
+.toc-panel.is-collapsed .toc-panel-body {
+  grid-template-rows: 0fr;
+}
+.toc-panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toc-collapse-icon,
+  .toc-panel-header,
+  .toc-panel-body {
+    transition: none;
+  }
+}
+
 .toc-widget nav ul {
   list-style: none;
   padding-left: 0;
