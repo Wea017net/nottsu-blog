@@ -105,7 +105,7 @@
     {{ partial "widgets/post-share.html" . }}
   </main>
 
-  <button id="scroll-to-top" class="floating-action-btn fixed bottom-24 right-6 lg:bottom-6 {{ .Site.Params.base_color | default "bg-gray-800" }} text-white shadow-lg hover:opacity-80 transition-all duration-300 z-40 lg:bg-white lg:text-gray-700 lg:hover:bg-gray-50 lg:dark:bg-warmgray-900 lg:dark:text-gray-300 lg:dark:hover:bg-warmgray-800" title="ページトップへ">
+  <button id="scroll-to-top" class="is-hidden floating-action-btn fixed bottom-24 right-6 lg:bottom-6 {{ .Site.Params.base_color | default "bg-gray-800" }} text-white shadow-lg hover:opacity-80 transition-all duration-300 z-40 lg:bg-white lg:text-gray-700 lg:hover:bg-gray-50 lg:dark:bg-warmgray-900 lg:dark:text-gray-300 lg:dark:hover:bg-warmgray-800" title="ページトップへ">
     {{ partial "icon.html" (dict "name" "arrow_upward" "class" "text-2xl text-white lg:text-gray-700 lg:dark:text-gray-300") }}
   </button>
 
@@ -135,6 +135,21 @@
   </div>
 
   <script>
+    // ページ最上部にいるときはトップへ戻るボタンを隠す。
+    // 画像の読み込み完了（load）を待たずに、スクロールし始めた時点から表示する。
+    (() => {
+      const scrollToTopBtn = document.getElementById('scroll-to-top');
+      if (!scrollToTopBtn) return;
+      const updateScrollToTopVisibility = () => {
+        const atTop = window.scrollY <= 0;
+        scrollToTopBtn.classList.toggle('is-hidden', atTop);
+        scrollToTopBtn.setAttribute('aria-hidden', String(atTop));
+        scrollToTopBtn.tabIndex = atTop ? -1 : 0;
+      };
+      window.addEventListener('scroll', updateScrollToTopVisibility, { passive: true });
+      updateScrollToTopVisibility();
+    })();
+
     window.addEventListener('load', () => {
       const toggleBtn = document.getElementById('toc-toggle');
       const modal = document.getElementById('toc-modal');
