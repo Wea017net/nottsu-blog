@@ -205,8 +205,33 @@
         history.replaceState(null, '', `#${encodeURIComponent(id)}`);
       };
 
+      // 目次クリックやハッシュ付きで開いた直後は、そのリンクのハイライトを
+      // ユーザーが自分でスクロールするまで維持する（ページ末尾付近の見出しは
+      // 本来の位置まで届かず、スクロール位置から判定すると別の項目になるため）。
+      let lockedId = '';
+      const releaseLock = () => {
+        lockedId = '';
+      };
+      ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((type) => {
+        window.addEventListener(type, releaseLock, { passive: true });
+      });
+
+      const isAtPageBottom = () => {
+        const scrollBottom = window.scrollY + window.innerHeight;
+        return scrollBottom >= document.documentElement.scrollHeight - 2;
+      };
+
       const updateActiveByScroll = () => {
         if (!headings.length) return;
+        if (lockedId) {
+          setActiveToc(lockedId);
+          return;
+        }
+        // ページの一番下まで来たら、最後の見出しまで届いていなくても最後の項目をハイライトする
+        if (isAtPageBottom()) {
+          setActiveToc(headings[headings.length - 1].id);
+          return;
+        }
         const threshold = getHeaderOffset() + 8;
         let current = headings[0].id;
         headings.forEach((heading) => {
@@ -250,6 +275,8 @@
           const id = normalizeId(link.getAttribute('href'));
           if (!id) return;
           event.preventDefault();
+          lockedId = id;
+          setActiveToc(id);
           scrollToHeading(id);
           closeModal();
         });
@@ -279,6 +306,7 @@
           if (!target) return;
           const offsetTop = target.getBoundingClientRect().top + window.scrollY - getHeaderOffset();
           window.scrollTo(0, offsetTop);
+          lockedId = initialHashId;
           setActiveToc(initialHashId);
         };
 
