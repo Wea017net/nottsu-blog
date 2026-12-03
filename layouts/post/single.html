@@ -105,7 +105,7 @@
     {{ partial "widgets/post-share.html" . }}
   </main>
 
-  <button id="scroll-to-top" class="floating-action-btn fixed bottom-24 right-6 lg:bottom-6 {{ .Site.Params.base_color | default "bg-gray-800" }} text-white shadow-lg hover:opacity-80 transition-all duration-300 z-40 lg:bg-white lg:text-gray-700 lg:hover:bg-gray-50 lg:dark:bg-warmgray-900 lg:dark:text-gray-300 lg:dark:hover:bg-warmgray-800" title="ページトップへ">
+  <button id="scroll-to-top" class="is-hidden floating-action-btn fixed bottom-24 right-6 lg:bottom-6 {{ .Site.Params.base_color | default "bg-gray-800" }} text-white shadow-lg hover:opacity-80 transition-all duration-300 z-40 lg:bg-white lg:text-gray-700 lg:hover:bg-gray-50 lg:dark:bg-warmgray-900 lg:dark:text-gray-300 lg:dark:hover:bg-warmgray-800" title="ページトップへ">
     {{ partial "icon.html" (dict "name" "arrow_upward" "class" "text-2xl text-white lg:text-gray-700 lg:dark:text-gray-300") }}
   </button>
 
@@ -115,14 +115,15 @@
 
   <div id="toc-modal" class="fixed inset-0 z-100 hidden">
     <div id="toc-overlay" class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 opacity-0"></div>
-    <div id="toc-modal-content" class="absolute bottom-0 left-0 right-0 max-h-[75vh] bg-white dark:bg-warmgray-900 rounded-t-3xl p-6 shadow-2xl overflow-y-auto transform translate-y-full transition-transform duration-300 ease-out">
-      <div class="flex justify-between items-center mb-6 sticky top-0 bg-white dark:bg-warmgray-900 py-1">
+    {{/* 見出し部分はスクロールさせず、目次の一覧だけをスクロールさせる（項目が「目次」の上に重ならないように） */}}
+    <div id="toc-modal-content" class="absolute bottom-0 left-0 right-0 max-h-[75vh] flex flex-col bg-white dark:bg-warmgray-900 rounded-t-3xl shadow-2xl overflow-hidden transform translate-y-full transition-transform duration-300 ease-out">
+      <div class="shrink-0 flex justify-between items-center px-6 pt-6 pb-4 bg-white dark:bg-warmgray-900">
         <h3 class="text-lg font-bold dark:text-white">目次</h3>
         <button id="toc-close" class="text-black hover:text-gray-700 dark:text-white dark:hover:text-gray-300">
            {{ partial "icon.html" (dict "name" "close" "class" "text-2xl") }}
         </button>
       </div>
-      <div class="toc-widget">
+      <div class="toc-widget toc-modal-list min-h-0 overflow-y-auto overscroll-contain px-6 pb-6">
         {{ if .TableOfContents }}
           <div class="text-sm prose dark:prose-invert">
             {{ .TableOfContents }}
@@ -135,6 +136,21 @@
   </div>
 
   <script>
+    // ページ最上部にいるときはトップへ戻るボタンを隠す。
+    // 画像の読み込み完了（load）を待たずに、スクロールし始めた時点から表示する。
+    (() => {
+      const scrollToTopBtn = document.getElementById('scroll-to-top');
+      if (!scrollToTopBtn) return;
+      const updateScrollToTopVisibility = () => {
+        const atTop = window.scrollY <= 0;
+        scrollToTopBtn.classList.toggle('is-hidden', atTop);
+        scrollToTopBtn.setAttribute('aria-hidden', String(atTop));
+        scrollToTopBtn.tabIndex = atTop ? -1 : 0;
+      };
+      window.addEventListener('scroll', updateScrollToTopVisibility, { passive: true });
+      updateScrollToTopVisibility();
+    })();
+
     window.addEventListener('load', () => {
       const toggleBtn = document.getElementById('toc-toggle');
       const modal = document.getElementById('toc-modal');
@@ -205,8 +221,33 @@
         history.replaceState(null, '', `#${encodeURIComponent(id)}`);
       };
 
+      // 目次クリックやハッシュ付きで開いた直後は、そのリンクのハイライトを
+      // ユーザーが自分でスクロールするまで維持する（ページ末尾付近の見出しは
+      // 本来の位置まで届かず、スクロール位置から判定すると別の項目になるため）。
+      let lockedId = '';
+      const releaseLock = () => {
+        lockedId = '';
+      };
+      ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((type) => {
+        window.addEventListener(type, releaseLock, { passive: true });
+      });
+
+      const isAtPageBottom = () => {
+        const scrollBottom = window.scrollY + window.innerHeight;
+        return scrollBottom >= document.documentElement.scrollHeight - 2;
+      };
+
       const updateActiveByScroll = () => {
         if (!headings.length) return;
+        if (lockedId) {
+          setActiveToc(lockedId);
+          return;
+        }
+        // ページの一番下まで来たら、最後の見出しまで届いていなくても最後の項目をハイライトする
+        if (isAtPageBottom()) {
+          setActiveToc(headings[headings.length - 1].id);
+          return;
+        }
         const threshold = getHeaderOffset() + 8;
         let current = headings[0].id;
         headings.forEach((heading) => {
@@ -250,6 +291,8 @@
           const id = normalizeId(link.getAttribute('href'));
           if (!id) return;
           event.preventDefault();
+          lockedId = id;
+          setActiveToc(id);
           scrollToHeading(id);
           closeModal();
         });
@@ -279,6 +322,7 @@
           if (!target) return;
           const offsetTop = target.getBoundingClientRect().top + window.scrollY - getHeaderOffset();
           window.scrollTo(0, offsetTop);
+          lockedId = initialHashId;
           setActiveToc(initialHashId);
         };
 
@@ -307,14 +351,28 @@
   {{ end }}
   <script src="{{ "js/page-views.js" | relURL }}" defer></script>
   
+  {{- /* GitHub Alerts のアイコン（Google Material Symbols）。下のスクリプトで見出しに差し込む */}}
+  <template id="alert-icons">
+    <span data-alert-icon="note">{{ partial "icon.html" (dict "name" "info" "class" "alert-icon") }}</span>
+    <span data-alert-icon="tip">{{ partial "icon.html" (dict "name" "lightbulb" "class" "alert-icon") }}</span>
+    <span data-alert-icon="important">{{ partial "icon.html" (dict "name" "feedback" "class" "alert-icon") }}</span>
+    <span data-alert-icon="warning">{{ partial "icon.html" (dict "name" "warning" "class" "alert-icon") }}</span>
+    <span data-alert-icon="caution">{{ partial "icon.html" (dict "name" "report" "class" "alert-icon") }}</span>
+  </template>
+
   <script>
     (() => {
+      const iconTemplate = document.getElementById("alert-icons");
+      const getIcon = (type) => {
+        const holder = iconTemplate && iconTemplate.content.querySelector(`[data-alert-icon="${type}"]`);
+        return holder ? holder.innerHTML.trim() : "";
+      };
       const icons = {
-        note: '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1v5.25a.75.75 0 0 1-1.5 0V8h-.25a.75.75 0 0 1-.75-.75ZM8 4a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"></path></svg>',
-        important: '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.75.75 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 9a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>',
-        warning: '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.39A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.563Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.144a.25.25 0 0 0 .22.356h12.164a.25.25 0 0 0 .22-.356Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>',
-        tip: '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.848.284.411.537.896.621 1.49a.75.75 0 0 1-1.484.211c-.04-.282-.163-.547-.37-.847a8.456 8.456 0 0 0-.542-.68c-.084-.1-.173-.205-.268-.32C3.201 7.75 2.5 6.766 2.5 5.25 2.5 2.31 4.863 0 8 0s5.5 2.31 5.5 5.25c0 1.516-.701 2.5-1.328 3.259-.095.115-.184.22-.268.319-.207.245-.383.453-.541.681-.208.3-.33.565-.37.847a.751.751 0 0 1-1.485-.212c.084-.593.337-1.078.621-1.489.203-.292.45-.584.673-.848.075-.088.147-.173.213-.253.561-.679.985-1.32.985-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path></svg>',
-        caution: '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor"><path d="M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>'
+        note: getIcon("note"),
+        important: getIcon("important"),
+        warning: getIcon("warning"),
+        tip: getIcon("tip"),
+        caution: getIcon("caution")
       };
 
       const alertConfig = {
