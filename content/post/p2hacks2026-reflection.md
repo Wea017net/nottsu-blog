@@ -6,7 +6,7 @@ author: "のっつ"
 description: "開発の裏側とこれからについて考える"
 tags: ["振り返り", "開発"]
 categories: ["雑記"]
-thumbnail: "/img/posts/p2hacks2026-reflection/thumbnail.webp"
+thumbnail: "/img/posts/p2hacks2026-reflection/thumbnail_p2hacks2026-reflection.webp"
 seo:
   description: "開発の裏側とこれからについて考える"
   canonical: "https://blog.nottsu.fun/post/p2hacks2026-reflection/"
