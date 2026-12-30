@@ -105,13 +105,16 @@
     {{ partial "widgets/post-share.html" . }}
   </main>
 
-  <button id="scroll-to-top" class="is-hidden floating-action-btn fixed bottom-24 right-6 lg:bottom-6 {{ .Site.Params.base_color | default "bg-gray-800" }} text-white shadow-lg hover:opacity-80 transition-all duration-300 z-40 lg:bg-white lg:text-gray-700 lg:hover:bg-gray-50 lg:dark:bg-warmgray-900 lg:dark:text-gray-300 lg:dark:hover:bg-warmgray-800" title="ページトップへ">
-    {{ partial "icon.html" (dict "name" "arrow_upward" "class" "text-2xl text-white lg:text-gray-700 lg:dark:text-gray-300") }}
-  </button>
+  {{/* 2つのボタンは1つの固定コンテナ内で縦に並べる（個別に固定すると重なることがあるため） */}}
+  <div class="floating-actions">
+    <button id="scroll-to-top" class="is-hidden floating-action-btn {{ .Site.Params.base_color | default "bg-gray-800" }} text-white shadow-lg hover:opacity-80 lg:bg-white lg:text-gray-700 lg:hover:bg-gray-50 lg:dark:bg-warmgray-900 lg:dark:text-gray-300 lg:dark:hover:bg-warmgray-800" title="ページトップへ">
+      {{ partial "icon.html" (dict "name" "arrow_upward" "class" "text-2xl text-white lg:text-gray-700 lg:dark:text-gray-300") }}
+    </button>
 
-  <button id="toc-toggle" class="floating-action-btn fixed bottom-6 right-6 lg:hidden {{ .Site.Params.base_color | default "bg-gray-800" }} text-white shadow-lg hover:opacity-80 transition-all duration-300 z-40" style="color: white !important;">
-    {{ partial "icon.html" (dict "name" "list" "class" "text-2xl text-white fill-white") }}
-  </button>
+    <button id="toc-toggle" class="floating-action-btn {{ .Site.Params.base_color | default "bg-gray-800" }} text-white shadow-lg hover:opacity-80" style="color: white !important;">
+      {{ partial "icon.html" (dict "name" "list" "class" "text-2xl text-white fill-white") }}
+    </button>
+  </div>
 
   <div id="toc-modal" class="fixed inset-0 z-100 hidden">
     <div id="toc-overlay" class="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 opacity-0"></div>

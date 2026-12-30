@@ -22,9 +22,9 @@
           <button
             type="button"
             class="budoux-toggle focus-visible:outline-none mr-2 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer"
-            aria-label="BudouX自動改行：有効（クリックで無効）"
-            aria-pressed="true"
-            title="BudouX自動改行：有効（クリックで無効）"
+            aria-label="BudouX自動改行：無効（クリックで有効）"
+            aria-pressed="false"
+            title="BudouX自動改行：無効（クリックで有効）"
           >
             {{ partial "icon.html" (dict "name" "keyboard_return" "class" "text-lg") }}
           </button>
@@ -81,9 +81,9 @@
           <button
             type="button"
             class="budoux-toggle focus-visible:outline-none hover:opacity-50 duration-200 ml-2 cursor-pointer"
-            aria-label="BudouX自動改行：有効（クリックで無効）"
-            aria-pressed="true"
-            title="BudouX自動改行：有効（クリックで無効）"
+            aria-label="BudouX自動改行：無効（クリックで有効）"
+            aria-pressed="false"
+            title="BudouX自動改行：無効（クリックで有効）"
           >
             {{ partial "icon.html" (dict "name" "keyboard_return" "class" "text-lg") }}
           </button>
@@ -197,10 +197,10 @@
   })();
 
   (function () {
-    // v2 resets the initial state to the intended default (enabled), while
-    // continuing to remember choices made with the corrected toggle.
+    // Disabled by default. Only choices made with the toggle are stored, so
+    // visitors who explicitly enabled it keep their setting.
     var storageKey = "budoux-enabled-v2";
-    var currentEnabled = true;
+    var currentEnabled = false;
 
     function getBudouXEnabled() {
       return currentEnabled;
@@ -208,9 +208,9 @@
 
     function loadBudouXEnabled() {
       try {
-        return localStorage.getItem(storageKey) !== "false";
+        return localStorage.getItem(storageKey) === "true";
       } catch (error) {
-        return true;
+        return false;
       }
     }
 
