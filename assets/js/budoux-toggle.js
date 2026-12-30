@@ -76,5 +76,5 @@ window.addEventListener("budoux:change", (event) => {
 // This module is rendered after the article, so apply the default immediately.
 const initialEnabled = window.getBudouXEnabled
   ? window.getBudouXEnabled()
-  : true;
+  : false;
 updateBudouX(initialEnabled);
